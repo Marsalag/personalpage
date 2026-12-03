@@ -1,0 +1,313 @@
+/* ============================================================
+   hacker terminal — an IBM 5151-style monochrome CRT
+   Theme is driven by CSS variables; toggling swaps green<->amber
+   ============================================================ */
+
+:root {
+  /* phosphor palette (green by default) */
+  --phos:        #33ff66;
+  --phos-dim:    #1f9c40;
+  --phos-faint:  #0e5a25;
+  --phos-glow:   rgba(51, 255, 102, 0.45);
+  --screen-bg:   #030803;
+
+  /* case (beige/putty IBM plastic) */
+  --case:        #cfc7b0;
+  --case-dark:   #a89f86;
+  --case-shadow: #6f6852;
+  --bezel:       #3a3a36;
+  --bezel-hi:    #55554f;
+
+  --room-bg-1:   #1a1712;
+  --room-bg-2:   #0b0a08;
+
+  --mono: 'IBM Plex Mono', ui-monospace, 'Courier New', monospace;
+  --pixel: 'VT323', var(--mono);
+}
+
+[data-theme="amber"] {
+  --phos:       #ffb642;
+  --phos-dim:   #b87616;
+  --phos-faint: #6e470c;
+  --phos-glow:  rgba(255, 182, 66, 0.45);
+  --screen-bg:  #0a0602;
+}
+
+[data-theme="ice"] {
+  --phos:       #7fdfff;
+  --phos-dim:   #2f9fce;
+  --phos-faint: #135b78;
+  --phos-glow:  rgba(127, 223, 255, 0.45);
+  --screen-bg:  #01060a;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--mono);
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 12%, var(--room-bg-1), var(--room-bg-2) 70%),
+    var(--room-bg-2);
+  color: var(--phos);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3vmin 3vmin 1.4vmin;
+  gap: 1.4vmin;
+  min-height: 100vh;
+}
+
+/* ---------------- the machine ---------------- */
+.machine {
+  width: min(1040px, 96vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  perspective: 1600px;
+}
+
+/* ---------------- monitor + case ---------------- */
+.monitor {
+  width: 100%;
+  border-radius: 26px 26px 20px 20px;
+  padding: 22px 24px 0;
+  background:
+    linear-gradient(180deg, var(--case) 0%, var(--case-dark) 88%, var(--case-shadow) 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.45),
+    inset 0 -18px 30px rgba(0,0,0,.25),
+    0 30px 60px rgba(0,0,0,.6),
+    0 4px 10px rgba(0,0,0,.4);
+  position: relative;
+}
+/* subtle molded texture on the case */
+.monitor::before {
+  content:"";
+  position:absolute; inset:0;
+  border-radius: inherit;
+  background-image: repeating-linear-gradient(
+    90deg, rgba(0,0,0,.03) 0 2px, transparent 2px 5px);
+  opacity:.5; pointer-events:none;
+}
+
+.bezel {
+  background: linear-gradient(160deg, var(--bezel-hi), var(--bezel));
+  border-radius: 16px;
+  padding: 26px 26px 0;
+  box-shadow:
+    inset 0 0 0 2px rgba(0,0,0,.5),
+    inset 0 8px 26px rgba(0,0,0,.75);
+}
+
+.screen-frame {
+  border-radius: 10px;
+  padding: 10px;
+  background: #0a0a0a;
+  box-shadow: inset 0 0 22px rgba(0,0,0,.9);
+}
+
+/* ---------------- the CRT screen ---------------- */
+.screen {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 42px / 30px;      /* CRT bulge */
+  background:
+    radial-gradient(120% 120% at 50% 50%, color-mix(in srgb, var(--screen-bg) 80%, #000) 0%, #000 120%),
+    var(--screen-bg);
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 60px rgba(0,0,0,.95),
+    inset 0 0 8px var(--phos-glow);
+  cursor: text;
+}
+
+/* the readable layer */
+.terminal {
+  position: absolute;
+  inset: 0;
+  padding: clamp(14px, 3.2%, 34px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  font-size: clamp(12px, 1.55vw, 17px);
+  line-height: 1.5;
+  color: var(--phos);
+  text-shadow: 0 0 5px var(--phos-glow), 0 0 1px var(--phos);
+  scrollbar-width: thin;
+  scrollbar-color: var(--phos-faint) transparent;
+  z-index: 2;
+  outline: none;
+}
+.terminal::-webkit-scrollbar { width: 8px; }
+.terminal::-webkit-scrollbar-thumb { background: var(--phos-faint); border-radius: 4px; }
+
+/* scanlines */
+.scanlines {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px,
+    rgba(0,0,0,.22) 3px, rgba(0,0,0,.22) 3px);
+  mix-blend-mode: multiply;
+  animation: scan 8s linear infinite;
+}
+@keyframes scan { from { background-position: 0 0; } to { background-position: 0 100vh; } }
+
+/* faint moving refresh bar */
+.crt-overlay {
+  position:absolute; inset:0; z-index:3; pointer-events:none;
+  background: linear-gradient(rgba(255,255,255,.03), rgba(255,255,255,0) 60%);
+  height: 30%;
+  animation: refresh 6s linear infinite;
+  opacity:.5;
+}
+@keyframes refresh { 0%{ transform: translateY(-40%);} 100%{ transform: translateY(360%);} }
+
+.vignette {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 120px 20px rgba(0,0,0,.85);
+  background: radial-gradient(120% 120% at 50% 50%, transparent 55%, rgba(0,0,0,.6) 100%);
+}
+.flicker {
+  position:absolute; inset:0; z-index:3; pointer-events:none;
+  background: var(--phos);
+  opacity:0; mix-blend-mode: screen;
+  animation: flick 130ms steps(2) infinite;
+}
+@keyframes flick { 0%,97%{opacity:0;} 98%{opacity:.015;} 100%{opacity:0;} }
+
+/* ---------------- terminal typography ---------------- */
+#output { white-space: pre-wrap; word-break: break-word; }
+
+.line { white-space: pre-wrap; }
+.dim   { color: var(--phos-dim); text-shadow: 0 0 4px var(--phos-glow); }
+.faint { color: var(--phos-faint); }
+.bright{ color: #eafff0; text-shadow: 0 0 8px var(--phos-glow); }
+[data-theme="amber"] .bright { color: #fff3e0; }
+[data-theme="ice"] .bright { color: #eaf9ff; }
+.inv   { background: var(--phos); color: var(--screen-bg); text-shadow:none; padding: 0 .3ch; }
+.err   { color: #ff6a5a; text-shadow: 0 0 6px rgba(255,80,60,.5); }
+a, .link { color: var(--phos); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+a:hover, .link:hover { background: var(--phos); color: var(--screen-bg); text-shadow:none; }
+
+.h1 { font-size: 1.15em; }
+.rule { color: var(--phos-faint); }
+
+/* clickable list rows */
+.row { cursor: pointer; display: block; padding: 1px 0; }
+.row:hover { background: rgba(255,255,255,.06); }
+.row:hover .bright, .row:hover .dim { color:#eafff0; }
+.tag { border: 1px solid var(--phos-faint); padding: 0 .5ch; margin-right:.4ch; border-radius: 3px; font-size:.82em; color: var(--phos-dim); }
+
+/* input line */
+.input-line { display: flex; align-items: baseline; flex-wrap: wrap; }
+.prompt { color: var(--phos-dim); margin-right: .6ch; white-space: nowrap; }
+.cmd { white-space: pre-wrap; }
+.cursor { animation: blink 1s steps(1) infinite; margin-left: -1px; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ---------------- monitor chin ---------------- */
+.chin {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 8px 20px;
+}
+.brand { display: flex; align-items: center; gap: 14px; }
+.ibm-logo { display: inline-flex; gap: 2px; }
+.ibm-logo i {
+  width: 5px; height: 15px; display: block;
+  background: repeating-linear-gradient(180deg,#2a2a26 0 2px, transparent 2px 4px);
+}
+/* fake the striped IBM letterform block */
+.ibm-logo { position: relative; }
+.model { font-size: 11px; letter-spacing: 1px; color: #3f3c33; font-weight: 600; text-transform: uppercase; }
+
+.controls { display:flex; align-items:center; gap: 18px; }
+.knob {
+  width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+  border: none; padding: 0;
+  background: radial-gradient(circle at 35% 30%, #7c7460, #3d3a30);
+  box-shadow: inset 0 2px 3px rgba(255,255,255,.4), 0 2px 4px rgba(0,0,0,.5);
+  position: relative;
+}
+.knob span { position:absolute; top:3px; left:50%; width:2px; height:9px; background:#201e18; transform: translateX(-50%); border-radius:2px;}
+.knob:hover { filter: brightness(1.1); }
+.power { display:flex; align-items:center; gap:6px; }
+.led {
+  width: 9px; height: 9px; border-radius: 50%;
+  background:#3a0000;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.4);
+}
+.led.on { background:#ff3b30; box-shadow: 0 0 8px 2px rgba(255,59,48,.8); }
+.power-label { font-size: 10px; color:#3f3c33; letter-spacing:1px; font-weight:600; }
+
+/* ---------------- system unit / quick links ---------------- */
+.system-unit {
+  margin-top: 16px;
+  width: 92%;
+  border-radius: 10px 10px 14px 14px;
+  padding: 14px 18px;
+  background: linear-gradient(180deg, var(--case) 0%, var(--case-dark) 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.4),
+    0 16px 30px rgba(0,0,0,.5);
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  position: relative;
+}
+.floppy { display:flex; align-items:center; gap:8px; }
+.floppy .slot { width:70px; height:8px; background:#2c2a24; border-radius:2px; box-shadow: inset 0 1px 2px rgba(0,0,0,.8);}
+.floppy .drive-led { width:6px; height:6px; border-radius:50%; background:#1c5c22; box-shadow:0 0 5px #2ec30f; }
+
+.quicklinks { display:flex; flex-wrap:wrap; gap:8px; flex:1; justify-content:center; }
+.quicklinks button {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #2f2c24;
+  background: linear-gradient(180deg, #e9e3cf, #c3bba1);
+  border: 1px solid #8f876d;
+  border-radius: 4px;
+  padding: 6px 11px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 2px 0 #8f876d, 0 3px 4px rgba(0,0,0,.3);
+  transition: transform .04s ease, box-shadow .04s ease;
+  text-transform: lowercase;
+  letter-spacing: .5px;
+}
+.quicklinks button:hover { filter: brightness(1.05); }
+.quicklinks button:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 1px 0 #8f876d; }
+.badge {
+  font-size: 10px; color:#4a4638; letter-spacing:1px; font-weight:600;
+  border:1px solid #8f876d; padding:3px 7px; border-radius:4px; white-space:nowrap;
+}
+
+/* ---------------- hint ---------------- */
+.hint { font-size: 12px; color: var(--phos-faint); letter-spacing:.5px; margin: 0; text-align:center; }
+.hint code { color: var(--phos-dim); background: rgba(0,0,0,.4); padding: 1px 6px; border-radius: 3px; }
+
+/* ---------------- boot power-on animation ---------------- */
+.machine.powering .screen { animation: crton 1200ms ease-out; }
+@keyframes crton {
+  0%   { filter: brightness(6) contrast(0); transform: scaleY(.004); }
+  35%  { filter: brightness(6) contrast(0); transform: scaleY(.004); }
+  55%  { transform: scaleY(1.02); }
+  70%  { filter: brightness(1.5); }
+  100% { filter: none; transform: scaleY(1); }
+}
+
+/* reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .scanlines, .crt-overlay, .flicker, .cursor { animation: none !important; }
+  .machine.powering .screen { animation: none; }
+}
+
+/* small screens */
+@media (max-width: 560px) {
+  body { padding: 2vmin; }
+  .quicklinks { order: 3; width:100%; }
+  .badge { display:none; }
+  .terminal { font-size: 13px; }
+}

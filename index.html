@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Security researcher · penetration tester · CTF player. Blogs, projects, certifications, talks and research — served from a 1981 IBM Personal Computer." />
+  <meta name="color-scheme" content="dark" />
+  <title>~/whoami — hacker terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050a05'/%3E%3Ctext x='2' y='12' font-family='monospace' font-size='11' fill='%2333ff66'%3E%3E_%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <!-- ============ THE MACHINE ============ -->
+  <div class="machine" id="machine">
+
+    <!-- The IBM 5151-style monochrome monitor -->
+    <div class="monitor">
+      <div class="bezel">
+        <div class="screen-frame">
+          <!-- CRT screen -->
+          <div class="screen" id="screen">
+            <div class="crt-overlay" aria-hidden="true"></div>
+            <div class="scanlines" aria-hidden="true"></div>
+            <div class="vignette" aria-hidden="true"></div>
+            <div class="flicker" aria-hidden="true"></div>
+
+            <!-- everything scrolls inside here -->
+            <div class="terminal" id="terminal" tabindex="0" role="log" aria-live="polite">
+              <div id="output"></div>
+              <div class="input-line" id="input-line" hidden>
+                <span class="prompt" id="prompt-label">guest@blackbox:~$</span>
+                <span class="cmd" id="cmd"></span><span class="cursor" id="cursor">&#9608;</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- monitor chin: brand + LED + controls -->
+        <div class="chin">
+          <div class="brand">
+            <span class="ibm-logo" aria-label="IBM">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </span>
+            <span class="model">Personal Computer &nbsp;·&nbsp; 5151</span>
+          </div>
+          <div class="controls">
+            <button class="knob" id="theme-toggle" title="Toggle phosphor colour (P key)"><span></span></button>
+            <div class="power">
+              <span class="led" id="led"></span>
+              <span class="power-label">PWR</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- The beige system unit / keyboard rail with quick links -->
+    <div class="system-unit">
+      <div class="floppy"><span class="slot"></span><span class="drive-led"></span></div>
+      <nav class="quicklinks" aria-label="Quick navigation">
+        <button data-cmd="about">about</button>
+        <button data-cmd="blog">blog</button>
+        <button data-cmd="projects">projects</button>
+        <button data-cmd="certs">certs</button>
+        <button data-cmd="talks">talks</button>
+        <button data-cmd="research">research</button>
+        <button data-cmd="contact">contact</button>
+        <button data-cmd="help">help</button>
+      </nav>
+      <div class="badge">IBM&nbsp;PC&nbsp;·&nbsp;64KB&nbsp;OK</div>
+    </div>
+  </div>
+
+  <p class="hint" id="hint">Click the screen and type <code>help</code> · or tap a key below</p>
+
+  <script src="assets/js/content.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
