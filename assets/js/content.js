@@ -6,6 +6,7 @@
    ============================================================ */
 
 const SITE = {
+  banner: "beingLuky",
   /* who you are ------------------------------------------------ */
   handle: "n0ct",                 // shows up in the shell prompt: n0ct@blackbox:~$
   name:   "Your Name",

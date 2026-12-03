@@ -107,15 +107,6 @@
   /* ============================================================
      COMMANDS
      ============================================================ */
-  const banner = [
-"  ███╗   ██╗ ██████╗  ██████╗████████╗    ██████╗ ███████╗",
-"  ████╗  ██║██╔═████╗██╔════╝╚══██╔══╝    ██╔══██╗██╔════╝",
-"  ██╔██╗ ██║██║██╔██║██║        ██║       ██████╔╝███████╗",
-"  ██║╚██╗██║████╔╝██║██║        ██║       ██╔═══╝ ╚════██║",
-"  ██║ ╚████║╚██████╔╝╚██████╗   ██║       ██║     ███████║",
-"  ╚═╝  ╚═══╝ ╚═════╝  ╚═════╝   ╚═╝       ╚═╝     ╚══════╝",
-  ];
-
   const commands = {
     help() {
       print('<span class="bright">available commands</span>');
@@ -226,7 +217,7 @@
     },
 
     theme() { cycleTheme(); },
-    banner() { banner.forEach((l) => print('<span class="bright">' + esc(l) + "</span>")); },
+    banner() { print('<span class="bright h1">' + esc(SITE.banner) + "</span>"); },
 
     clear() { output.innerHTML = ""; },
     cls()   { output.innerHTML = ""; },
@@ -385,7 +376,7 @@
   }
 
   async function finishBoot(instant) {
-    banner.forEach((l) => print('<span class="bright">' + esc(l) + "</span>"));
+    commands.banner();
     blank();
     if (instant) {
       print('<span class="dim">' + esc(SITE.name) + " · " + esc(SITE.role) + "</span>");
